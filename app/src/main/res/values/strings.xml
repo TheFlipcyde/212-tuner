@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">212 Tuner</string>
+    <string name="mic_permission_rationale">212 Tuner needs the microphone to hear exhaust firing pulses and estimate RPM. Audio stays on the phone and is not recorded to a file.</string>
+    <string name="camera_permission_rationale">212 Tuner uses the camera to show the carburetor and keep tuning circles on the idle screw, mixture screw, and float bowl.</string>
+</resources>

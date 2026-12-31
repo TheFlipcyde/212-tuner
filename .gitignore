@@ -1,0 +1,46 @@
+# Gradle
+.gradle/
+build/
+**/build/
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+.navigation/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Kotlin
+.kotlin/
+
+# Signing (never commit real keys)
+*.jks
+*.keystore
+keystore.properties
+**/keystore.properties
+
+# Environment and secrets
+.env
+.env.*
+.env*
+*.pem
+*.p12
+secrets/
+**/secrets/
+
+# Keep the sideloadable APK
+!artifacts/
+!artifacts/*.apk
+
+# Training backend local state
+backend/node_modules/
+backend/.pglite/
+.pglite/

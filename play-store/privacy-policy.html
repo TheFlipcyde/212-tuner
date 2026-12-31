@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>212 Tuner privacy policy</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1a1a1a; }
+    h1, h2 { line-height: 1.2; }
+    code { background: #f3f3f3; padding: 0.1em 0.3em; }
+  </style>
+</head>
+<body>
+  <h1>212 Tuner privacy policy</h1>
+  <p><strong>Effective date:</strong> 31 December 2026<br />
+     <strong>App:</strong> 212 Tuner (<code>com.ryanbond.tuner212</code>)<br />
+     <strong>Developer contact:</strong> <code>212tuner.app@gmail.com</code></p>
+  <p>212 Tuner is an on-device carburetor tuning aid for Predator 212 and clone engines. This policy describes what the app does with information on your phone.</p>
+
+  <h2>What stays on the device by default</h2>
+  <ul>
+    <li><strong>Microphone.</strong> The app listens to engine sound to estimate RPM and stability. Audio is processed in memory unless you opt in to the training program below. The app does not record audio files for ordinary tuning.</li>
+    <li><strong>Camera.</strong> The optional camera guide shows a live preview so you can mark the idle screw, mixture screw, and float bowl. Frames are processed on the device for overlay tracking unless you opt in to the training program.</li>
+    <li><strong>Sessions and settings.</strong> RPM snapshots, stability scores, jet-change notes, mixture-direction learning, and the carb profile are stored in the app’s private storage on the phone.</li>
+    <li><strong>Crash and app log.</strong> If the app crashes, it saves the last stack trace and a short local app log on the phone so a later feedback email can include them.</li>
+  </ul>
+  <p>There is no account system, advertising SDK, or analytics SDK. Ordinary tuning does not upload microphone audio or camera images.</p>
+
+  <h2>Feedback you choose to send</h2>
+  <p>Setup includes <strong>Report a bug / Send feedback</strong>. After a crash, the next launch also offers to open that form.</p>
+  <p>If you use it, the app opens <strong>your</strong> email app with a draft addressed to <code>FEEDBACK_EMAIL</code> (placeholder <code>feedback@example.com</code> until the developer sets a real address). The draft can include:</p>
+  <ul>
+    <li>what happened and what you expected</li>
+    <li>app version and versionCode</li>
+    <li>device model and Android version</li>
+    <li>the current carb profile (screw type, jet size, mods, altitude)</li>
+    <li>recent on-device app log lines</li>
+    <li>the last session’s RPM/stability log as a CSV attachment</li>
+    <li>the last crash stack trace, if one was saved</li>
+    <li>an optional screenshot you pick</li>
+  </ul>
+  <p>Nothing is sent unless you review the draft and tap Send in your email app. The developer receives only the email you choose to send. Your email provider’s privacy policy then applies to that message.</p>
+
+  <h2>Optional training program: Help improve 212 Tuner</h2>
+  <p>This program is <strong>off by default</strong>. Closed-test builds ask once whether you want to consider it. You can also turn it on or off in Setup.</p>
+  <p>If you opt in, the app may collect:</p>
+  <ul>
+    <li><strong>Audio:</strong> short engine clips, about 5–10 seconds, only while the app is measuring. Clips can include the app’s RPM and stability estimates and labels you add, such as idle smooth, hunting, rich, lean, a screw turn, jet size, or an optional tach reading. Audio may pick up voices or other sounds near the phone. You can review, trim, or discard a clip before upload.</li>
+    <li><strong>Photos:</strong> camera frames of the carburetor when you mark screws. Your tap marks become keypoint labels. Location and other EXIF data are stripped.</li>
+    <li><strong>App activity:</strong> the carb profile fields needed for training — screw type, jet, mods, and an altitude bucket only.</li>
+    <li><strong>Install ID:</strong> a random ID created on the phone. There is no account, and the app does not collect contacts or other personal data.</li>
+  </ul>
+  <p>Uploads are queued on the phone and sent on Wi-Fi unless you allow cellular. You can review each item before upload. Data is encrypted in transit (HTTPS).</p>
+  <p>You can withdraw in Setup. <strong>Delete my contributions</strong> removes the local queue and asks the server to delete data stored for this install ID.</p>
+  <p>The developer uses opted-in contributions to train a carb/screw detector and better RPM or tune-state models.</p>
+
+  <h2>Permissions</h2>
+  <ul>
+    <li><strong>Microphone (<code>RECORD_AUDIO</code>):</strong> required to estimate RPM from exhaust pulses. Used for training clips only if you opt in.</li>
+    <li><strong>Camera (<code>CAMERA</code>):</strong> optional; used by the camera guide. Used for training frames only if you opt in.</li>
+    <li><strong>Internet:</strong> used only for optional training uploads and deletion requests.</li>
+  </ul>
+
+  <h2>Children</h2>
+  <p>212 Tuner is a workshop tool for adult users working on small engines. It is not directed at children.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the updated text will be posted with a new effective date.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about privacy, or requests to delete emailed feedback: <code>212tuner.app@gmail.com</code></p>
+</body>
+</html>

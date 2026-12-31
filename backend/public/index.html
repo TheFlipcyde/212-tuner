@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>212 Tuner training intake</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; background: #0b0f14; color: #f4f7fa; }
+    code { background: #151c24; padding: 0.1em 0.3em; }
+    a { color: #ffb020; }
+  </style>
+</head>
+<body>
+  <h1>212 Tuner training intake</h1>
+  <p>This service accepts optional, opt-in training uploads from the 212 Tuner Android app. It does not list contributions publicly.</p>
+  <ul>
+    <li><code>GET /health</code> — service status</li>
+    <li><code>POST /v1/slots</code> — issue an upload slot</li>
+    <li><code>PUT /v1/slots/:id</code> — upload one file</li>
+    <li><code>GET /v1/contributions</code> — list this install’s items</li>
+    <li><code>DELETE /v1/installs/:id</code> — delete this install’s data</li>
+    <li><code>GET /v1/export/coco</code> and <code>/v1/export/audio</code> — admin export, requires <code>TRAINING_ADMIN_TOKEN</code></li>
+  </ul>
+  <p>Uploads are limited by size and rate. There is no account system. Clients identify themselves with a random install ID and secret.</p>
+</body>
+</html>
