@@ -16,7 +16,9 @@ internal data class PeakIntervalResult(
  * Alternating 4-stroke loudness can make autocorrelation prefer every other
  * pulse. Peak spacing still follows every combustion event, which is the
  * firing rate we want. Weak pulses are recovered by looking halfway between
- * long gaps.
+ * long gaps. A peak train is kept only when the envelope actually repeats at
+ * that spacing; a stumble or a handful of ticks otherwise looks like a fast
+ * regular pulse train.
  */
 internal object PeakInterval {
     fun estimate(
@@ -38,8 +40,10 @@ internal object PeakInterval {
         val std = sqrt(varSum / envelope.size)
         if (std < 1e-6) return null
 
-        val minDist = max(2, (sampleRate / maxHz * 0.65).toInt())
-        val strong = findPeaks(envelope, mean + 0.05 * std, minDist)
+        // Keep peaks at least about 0.72 of the shortest allowed firing period
+        // apart so a tick between exhaust barks is not counted as another firing.
+        val minDist = max(2, (sampleRate / maxHz * 0.72).toInt())
+        val strong = findPeaks(envelope, mean + 0.18 * std, minDist)
         if (strong.size < 4) return null
 
         val strongIntervals = intervals(strong)
@@ -48,7 +52,7 @@ internal object PeakInterval {
         // looks "long" relative to the median. Look for a quieter peak near
         // each midpoint; if most gaps have one, the true period is half.
         val recovered = strong.toMutableList()
-        val weakThreshold = mean - 0.25 * std
+        val weakThreshold = mean - 0.10 * std
         var midpointHits = 0
         for (i in 0 until strong.size - 1) {
             val gap = strong[i + 1] - strong[i]
@@ -86,15 +90,28 @@ internal object PeakInterval {
         if (kept.size < 4) return null
         val refined = median(kept)
         if (refined <= 1.0) return null
-        val hz = sampleRate / refined
-        if (hz < minHz * 0.9 || hz > maxHz * 1.1) return null
+        var hz = sampleRate / refined
+        if (hz < minHz * 0.85 || hz > maxHz * 1.1) return null
+
+        val ac = Autocorrelation.scoreAtHz(envelope, sampleRate, hz)
+        val half = hz / 2.0
+        val acHalf = if (half >= minHz * 0.85) Autocorrelation.scoreAtHz(envelope, sampleRate, half) else -1.0
+        // Double-counted peaks: the fast spacing barely repeats, while half
+        // that rate does. A real 3600 RPM train still correlates at the fast rate
+        // even when every other pulse is louder.
+        if (ac < 0.30 && acHalf > 0.38 && acHalf > ac + 0.15) {
+            hz = half
+        }
+        val supported = Autocorrelation.scoreAtHz(envelope, sampleRate, hz)
+        if (supported < 0.42) return null
 
         var mad = 0.0
         for (v in kept) mad += abs(v - refined)
         mad /= kept.size
         val regularity = (1.0 - (mad / refined).coerceIn(0.0, 1.0))
         val coverage = (kept.size / 12.0).coerceIn(0.35, 1.0)
-        return PeakIntervalResult(hz, (0.55 * regularity + 0.45 * coverage).coerceIn(0.0, 1.0), peaks.size)
+        val confidence = (0.40 * regularity + 0.25 * coverage + 0.35 * supported.coerceIn(0.0, 1.0)).coerceIn(0.0, 1.0)
+        return PeakIntervalResult(hz, confidence, peaks.size)
     }
 
     private fun findPeaks(envelope: DoubleArray, threshold: Double, minDist: Int): List<Int> {

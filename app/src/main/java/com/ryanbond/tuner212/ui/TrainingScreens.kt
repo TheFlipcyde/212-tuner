@@ -89,14 +89,34 @@ fun TrainingReviewScreen(
     items: List<QueueItem>,
     onApprove: (QueueItem, String, ByteArray?) -> Unit,
     onDiscard: (String) -> Unit,
+    onApproveAll: () -> Unit,
+    onDiscardAll: () -> Unit,
     onClose: () -> Unit,
     payload: (String) -> ByteArray?,
 ) {
     val pending = items.filter { it.status == "pending_review" }
     Column(Modifier.fillMaxSize().background(Bg).verticalScroll(rememberScrollState()).padding(16.dp)) {
         Text("Review contributions", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Amber)
-        Text("Nothing uploads until you approve it, unless you turned review off.", color = Muted, fontSize = 13.sp)
+        Text(
+            if (pending.isEmpty()) {
+                "Nothing uploads until you approve it, unless you turned review off."
+            } else {
+                "${pending.size} item(s) waiting. Nothing uploads until you approve."
+            },
+            color = Muted,
+            fontSize = 13.sp,
+        )
         Spacer(Modifier.height(12.dp))
+        if (pending.isNotEmpty()) {
+            Button(onClick = onApproveAll, modifier = Modifier.fillMaxWidth()) {
+                Text("Approve all ${pending.size}")
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = onDiscardAll, modifier = Modifier.fillMaxWidth()) {
+                Text("Discard all ${pending.size}")
+            }
+            Spacer(Modifier.height(12.dp))
+        }
         if (pending.isEmpty()) Text("No items waiting for review.", color = Muted)
         pending.forEach { item ->
             ReviewCard(item, payload, onApprove, onDiscard)

@@ -26,13 +26,13 @@ android {
         applicationId = "com.ryanbond.tuner212"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 5
+        versionName = "1.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Change this one field before Play upload. Feedback opens the user's email app; nothing is uploaded automatically.
         buildConfigField("String", "FEEDBACK_EMAIL", "\"feedback@example.com\"")
-        // One client endpoint. Leave blank until the training backend is published, then paste its HTTPS origin.
-        buildConfigField("String", "TRAINING_API_BASE_URL", "\"\"")
+        // One client endpoint. Uploads still require opt-in.
+        buildConfigField("String", "TRAINING_API_BASE_URL", "\"https://tuner-training.apps.grok.bot\"")
     }
 
     signingConfigs {
