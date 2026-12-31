@@ -25,11 +25,11 @@ Set these in the host environment. Do not hard-code them.
 
 ## Android endpoint
 
-After the service is live, put its HTTPS origin in one place:
+The Android client endpoint is:
 
 `TRAINING_API_BASE_URL` in `app/build.gradle.kts`
 
-Leave it blank to keep contributions queued on the phone only.
+It is set to `https://tuner-training.apps.grok.bot`. Contributions still upload only after the user opts in.
 
 ## Export
 

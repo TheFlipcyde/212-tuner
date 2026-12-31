@@ -82,22 +82,41 @@ class RpmEstimator(
             val relHalf = abs(a / 2.0 - b) / b
             return rel < 0.10 || rel2 < 0.10 || relHalf < 0.10
         }
+        fun agreesFundamental(a: Double?, b: Double): Boolean {
+            if (a == null || a <= 0.0) return false
+            return abs(a - b) / b < 0.10
+        }
+        val peaksAc = peaks?.let {
+            Autocorrelation.scoreAtHz(envelope.samples, envelope.sampleRate, it.frequencyHz)
+        } ?: -1.0
         if (peaks != null &&
             peaks.confidence >= 0.70 &&
-            peaks.frequencyHz in config.minFiringHz..config.maxFiringHz &&
-            (agrees(yinHz, peaks.frequencyHz) || agrees(hpsHz, peaks.frequencyHz) || agrees(acHz, peaks.frequencyHz))
+            peaks.frequencyHz in (config.minFiringHz * 0.85)..config.maxFiringHz &&
+            peaksAc >= 0.36 &&
+            (
+                agreesFundamental(yinHz, peaks.frequencyHz) ||
+                    agreesFundamental(hpsHz, peaks.frequencyHz) ||
+                    agreesFundamental(acHz, peaks.frequencyHz) ||
+                    agrees(yinHz, peaks.frequencyHz) ||
+                    agrees(hpsHz, peaks.frequencyHz) ||
+                    agrees(acHz, peaks.frequencyHz)
+                )
         ) {
-            val hz = refineHz(envelope, peaks.frequencyHz)
-            previousHz = hz
-            val rpm = config.engineMode.rpmFromHz(hz)
-            return RpmEstimate(
-                rpm = rpm,
-                firingHz = hz,
-                confidence = peaks.confidence,
-                signalRms = rms,
-                method = "peaks",
-                locked = true,
-            )
+            val chosen = preferFundamental(envelope, peaks.frequencyHz)
+            val chosenAc = Autocorrelation.scoreAtHz(envelope.samples, envelope.sampleRate, chosen)
+            if (chosenAc >= 0.32) {
+                val hz = refineHz(envelope, chosen)
+                previousHz = hz
+                val rpm = config.engineMode.rpmFromHz(hz)
+                return RpmEstimate(
+                    rpm = rpm,
+                    firingHz = hz,
+                    confidence = peaks.confidence,
+                    signalRms = rms,
+                    method = "peaks",
+                    locked = true,
+                )
+            }
         }
 
         if (seeds.isEmpty()) {
@@ -113,9 +132,13 @@ class RpmEstimator(
 
         val candidates = linkedMapOf<Int, ScoredCandidate>()
         for (seed in seeds) {
+            if (seed.method == "peaks") {
+                val seedAc = Autocorrelation.scoreAtHz(envelope.samples, envelope.sampleRate, seed.hz)
+                if (seedAc < 0.28) continue
+            }
             val promoted = promoteIfSubharmonic(envelope, seed.hz)
             for (hz in listOf(seed.hz, promoted, seed.hz * 2.0)) {
-                if (hz < config.minFiringHz * 0.92 || hz > config.maxFiringHz * 1.08) continue
+                if (hz < config.minFiringHz * 0.85 || hz > config.maxFiringHz * 1.08) continue
                 val key = (hz * 10.0).toInt()
                 val scored = scoreCandidate(envelope, hz, seed)
                 val existing = candidates[key]
@@ -127,11 +150,27 @@ class RpmEstimator(
 
         if (candidates.isEmpty()) {
             val fallback = seeds.maxBy { it.weight }
-            val hz = promoteIfSubharmonic(envelope, fallback.hz)
-                .coerceIn(config.minFiringHz, config.maxFiringHz)
-            val rpm = config.engineMode.rpmFromHz(hz)
+            val promoted = promoteIfSubharmonic(envelope, fallback.hz)
+            val inWindow = promoted in (config.minFiringHz * 0.85)..(config.maxFiringHz * 1.08)
+            val ac = if (inWindow) {
+                Autocorrelation.scoreAtHz(envelope.samples, envelope.sampleRate, promoted)
+            } else {
+                -1.0
+            }
+            if (!inWindow || ac < 0.42) {
+                return RpmEstimate(
+                    rpm = null,
+                    firingHz = null,
+                    confidence = 0.0,
+                    signalRms = rms,
+                    method = "no-lock",
+                    locked = false,
+                )
+            }
+            val hz = refineHz(envelope, promoted)
             previousHz = hz
-            return RpmEstimate(rpm, hz, fallback.weight * 0.4, rms, fallback.method, fallback.weight > 0.35)
+            val rpm = config.engineMode.rpmFromHz(hz)
+            return RpmEstimate(rpm, hz, fallback.weight * 0.4, rms, fallback.method, true)
         }
 
         val ranked = candidates.values.sortedByDescending { it.score }
@@ -141,6 +180,15 @@ class RpmEstimator(
             val close = ranked.firstOrNull { abs(it.hz - prev) / prev < 0.12 }
             if (close != null && close.score >= best.score * 0.82) {
                 best = close
+            }
+            val jumped = best.hz > prev * 1.55 || best.hz < prev * 0.62
+            if (jumped) {
+                val prevAc = Autocorrelation.scoreAtHz(envelope.samples, envelope.sampleRate, prev)
+                val bestAc = Autocorrelation.scoreAtHz(envelope.samples, envelope.sampleRate, best.hz)
+                val held = ranked.firstOrNull { abs(it.hz - prev) / prev < 0.18 }
+                if (held != null && prevAc >= 0.34 && prevAc >= bestAc) {
+                    best = held
+                }
             }
         }
 
@@ -158,11 +206,13 @@ class RpmEstimator(
             }
         }
 
-        val refinedHz = refineHz(envelope, best.hz)
+        val fundamental = preferFundamental(envelope, best.hz)
+        val refinedHz = refineHz(envelope, fundamental)
         best = best.copy(hz = refinedHz)
+        val finalAc = Autocorrelation.scoreAtHz(envelope.samples, envelope.sampleRate, best.hz)
         previousHz = best.hz
         val rpm = config.engineMode.rpmFromHz(best.hz)
-        val locked = best.score >= 0.22 && best.confidence >= 0.22
+        val locked = best.score >= 0.22 && best.confidence >= 0.22 && finalAc >= 0.42
         return RpmEstimate(
             rpm = rpm,
             firingHz = best.hz,
@@ -186,6 +236,23 @@ class RpmEstimator(
         return if (ac2 > 0.35 && ac2 >= ac1 * 0.70) doubled else hz
     }
 
+    /**
+     * Field audio from a clone 212 can put extra envelope peaks between
+     * exhaust barks (ticks, filter hiss, double hits). Peak spacing then
+     * reports about twice the firing rate, which still sits inside a stock
+     * RPM window. If that faster rate barely autocorrelates and half of it
+     * does, keep the firing rate.
+     */
+    private fun preferFundamental(envelope: EnvelopeSignal, hz: Double): Double {
+        val half = hz / 2.0
+        if (half < config.minFiringHz * 0.85 || half > config.maxFiringHz) return hz
+        val ac = Autocorrelation.scoreAtHz(envelope.samples, envelope.sampleRate, hz)
+        val acHalf = Autocorrelation.scoreAtHz(envelope.samples, envelope.sampleRate, half)
+        // Demote only when the faster rate is a weak repeat. Alternating pulse
+        // loudness can make the half-rate lag stronger even at a true 3600 RPM.
+        return if (ac < 0.30 && acHalf > 0.38 && acHalf > ac + 0.15) half else hz
+    }
+
     private fun refineHz(envelope: EnvelopeSignal, hz: Double): Double {
         if (hz <= 0.0) return hz
         val centerTau = envelope.sampleRate / hz
@@ -206,7 +273,7 @@ class RpmEstimator(
             tau += 0.05
         }
         val refined = envelope.sampleRate / bestTau
-        return if (refined in config.minFiringHz * 0.92..config.maxFiringHz * 1.08) refined else hz
+        return if (refined in config.minFiringHz * 0.85..config.maxFiringHz * 1.08) refined else hz
     }
 
     private fun scoreCandidate(
@@ -297,6 +364,12 @@ class StabilityAnalyzer(
 
     fun push(rpm: Double?) {
         if (rpm == null) return
+        // Drop a sudden double-rate or half-rate spike once a baseline exists.
+        // A real idle sag stays inside this band; a 2× lock does not.
+        if (samples.size >= 6) {
+            val median = samples.sorted()[samples.size / 2]
+            if (median > 1.0 && (rpm > median * 1.55 || rpm < median * 0.55)) return
+        }
         samples.addLast(rpm)
         while (samples.size > windowSize) samples.removeFirst()
     }
@@ -311,7 +384,7 @@ class StabilityAnalyzer(
                 peakToPeak = null,
                 hunting = false,
                 label = "Collecting",
-                hint = "Hold the phone steady while the engine runs.",
+                hint = "Still collecting pulses. The score stays blank until a few seconds of RPM are in.",
             )
         }
         val values = samples.toList()
@@ -330,17 +403,17 @@ class StabilityAnalyzer(
         val p2p = maxV - minV
         val hunting = detectHunting(values, mean)
 
-        // Healthy warm 212 idle on dyno/tach clips holds within a few tens of RPM.
-        // 0% CV → 100; ~8% CV → 0. Hunting knocks the score down further.
-        var score = ((1.0 - (cv / 0.08).coerceIn(0.0, 1.0)) * 100.0).toInt()
-        if (hunting) score = (score * 0.75).toInt()
+        // Healthy warm 212 idle wanders by a few tens of RPM. Score reaches 0
+        // only when variation is large, so a mild idle hunt is not scored as a stall.
+        var score = ((1.0 - (cv / 0.12).coerceIn(0.0, 1.0)) * 100.0).toInt()
+        if (hunting) score = (score * 0.80).toInt()
         score = score.coerceIn(0, 100)
 
         val label = when {
-            hunting && cv > 0.025 -> "Hunting"
-            cv < 0.012 && !hunting -> "Steady"
-            cv < 0.025 -> "Slight wander"
-            cv < 0.045 -> "Uneven"
+            hunting && cv > 0.030 -> "Hunting"
+            cv < 0.015 && !hunting -> "Steady"
+            cv < 0.030 -> "Slight wander"
+            cv < 0.055 -> "Uneven"
             else -> "Unstable"
         }
         val hint = when (label) {
@@ -372,7 +445,9 @@ class StabilityAnalyzer(
             }
         }
         val amplitude = (values.max() - values.min()) / mean.coerceAtLeast(1.0)
-        return best > 0.35 && bestLag in 2..maxLag && amplitude > 0.03
+        // A 3% swing on a phone mic is ordinary idle wander. Hunting is a
+        // repeating swing of roughly 6% or more.
+        return best > 0.42 && bestLag in 3..maxLag && amplitude > 0.06
     }
 
     private fun List<Double>.averageOrNull(): Double? = if (isEmpty()) null else average()

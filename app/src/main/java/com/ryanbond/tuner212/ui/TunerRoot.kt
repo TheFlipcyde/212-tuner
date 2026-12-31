@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -163,14 +164,28 @@ fun TunerRoot(
             }
         },
     ) { padding ->
+        val cameraTab = state.tab == AppTab.CAMERA
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .background(Bg),
+                .then(
+                    if (cameraTab) {
+                        Modifier.padding(bottom = padding.calculateBottomPadding())
+                    } else {
+                        Modifier.padding(padding)
+                    },
+                )
+                .background(if (cameraTab) Color.Black else Bg),
         ) {
             when (state.tab) {
-                AppTab.LIVE -> LiveScreen(state, onStartStop, onRequestPermission, onSaveSessionNote, onSaveTrainingClip)
+                AppTab.LIVE -> LiveScreen(
+                    state,
+                    onStartStop,
+                    onRequestPermission,
+                    onSaveSessionNote,
+                    onSaveTrainingClip,
+                    onOpenTrainingReview,
+                )
                 AppTab.TUNE -> TuneScreen(
                     state,
                     onStartStop,
@@ -218,6 +233,7 @@ private fun LiveScreen(
     onRequestPermission: () -> Unit,
     onSaveSessionNote: (String) -> Unit,
     onSaveTrainingClip: () -> Unit = {},
+    onOpenTrainingReview: () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -239,6 +255,13 @@ private fun LiveScreen(
         Text(hz, color = Muted)
         Spacer(Modifier.height(8.dp))
         StabilityBanner(state)
+        val pendingReview = state.trainingItems.count { it.status == "pending_review" }
+        if (state.trainingConsent.optedIn && state.trainingConsent.reviewBeforeUpload && pendingReview > 0) {
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = onOpenTrainingReview, modifier = Modifier.fillMaxWidth()) {
+                Text("$pendingReview clip(s) waiting for review")
+            }
+        }
         Spacer(Modifier.height(8.dp))
         RpmGraph(state.graph, state.settings.minRpm, state.settings.maxRpm)
         Spacer(Modifier.height(8.dp))
@@ -289,7 +312,12 @@ private fun StabilityBanner(state: TuneUiState) {
             .background(Surface)
             .padding(12.dp),
     ) {
-        Text("Stability  ${state.stabilityScore}   ${state.stabilityLabel}", color = color, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        val stabilityText = if (state.stabilityLabel == "Collecting") {
+            "Stability  —   Collecting"
+        } else {
+            "Stability  ${state.stabilityScore}   ${state.stabilityLabel}"
+        }
+        Text(stabilityText, color = color, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text(state.stabilityHint, color = Muted)
         Text(HealthyAcoustics.leanHint, color = Muted, fontSize = 12.sp)
         Text(HealthyAcoustics.richHint, color = Muted, fontSize = 12.sp)
@@ -608,8 +636,12 @@ private fun SetupScreen(
                     onCheckedChange = { onTrainingConsentChange(state.trainingConsent.copy(allowCellular = it)) },
                 )
             }
+            val pendingReview = state.trainingItems.count { it.status == "pending_review" }
             OutlinedButton(onClick = onOpenTrainingReview, modifier = Modifier.fillMaxWidth()) {
-                Text("Review pending contributions")
+                Text(
+                    if (pendingReview == 0) "Review pending contributions"
+                    else "Review $pendingReview waiting contribution(s)",
+                )
             }
             OutlinedButton(onClick = onOpenTrainingContributions, modifier = Modifier.fillMaxWidth()) {
                 Text("My contributions")

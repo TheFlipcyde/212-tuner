@@ -94,6 +94,8 @@ class MainActivity : ComponentActivity() {
                         items = state.trainingItems,
                         onApprove = viewModel::approveTraining,
                         onDiscard = viewModel::discardTraining,
+                        onApproveAll = viewModel::approveAllPendingTraining,
+                        onDiscardAll = viewModel::discardAllPendingTraining,
                         onClose = viewModel::closeTrainingReview,
                         payload = viewModel::trainingPayload,
                     )

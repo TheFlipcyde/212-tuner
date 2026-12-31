@@ -188,6 +188,18 @@ class TuneViewModel(application: Application) : AndroidViewModel(application) {
         refreshTraining()
     }
 
+    fun approveAllPendingTraining() {
+        training.items().filter { it.status == "pending_review" }.forEach { item ->
+            training.approve(item.id, item.metadataJson, null)
+        }
+        refreshTraining()
+    }
+
+    fun discardAllPendingTraining() {
+        training.items().filter { it.status == "pending_review" }.forEach { training.discard(it.id) }
+        refreshTraining()
+    }
+
     fun trainingPayload(id: String): ByteArray? = training.payload(id)
 
     fun deleteTrainingData() {
@@ -224,7 +236,12 @@ class TuneViewModel(application: Application) : AndroidViewModel(application) {
         val s = _state.value
         if (!s.trainingConsent.optedIn || !s.listening || s.settings.demoMode) return
         val now = System.currentTimeMillis()
-        if (!force && now - lastTrainingClipMs < 20_000) return
+        val pendingReview = s.trainingItems.count { it.status == "pending_review" }
+        // Review-before-upload used to queue a clip every 20 s and fill the
+        // 24-item cap. Keep a few automatic clips, then wait for review.
+        val autoGapMs = if (s.trainingConsent.reviewBeforeUpload) 60_000L else 20_000L
+        if (!force && now - lastTrainingClipMs < autoGapMs) return
+        if (!force && s.trainingConsent.reviewBeforeUpload && pendingReview >= 3) return
         val pcm = listener.snapshotClip(8.0) ?: return
         lastTrainingClipMs = now
         training.offerAudio(
