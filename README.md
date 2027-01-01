@@ -25,7 +25,11 @@ Early builds are sideloaded from GitHub Releases. They are debug-signed, so you 
 
 Minimum Android version: **8.0 (API 26)**.
 
-If you opt in, training uploads go to `https://tuner-training.apps.grok.bot` after you review them. The program stays off until you opt in.
+If you opt in, training uploads go to `https://tuner-training.apps.grok.bot`. Review before upload is off by default for new installs and new opt-ins. The program stays off until you opt in.
+
+## 1.0.4
+
+See [CHANGELOG.md](CHANGELOG.md). Review before upload is off by default for new installs and new opt-ins. Consent text is shorter. No new features.
 
 ## 1.0.3
 

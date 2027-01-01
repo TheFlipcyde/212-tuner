@@ -8,7 +8,7 @@ import kotlin.math.min
 
 data class TrainingConsent(
     val optedIn: Boolean = false,
-    val reviewBeforeUpload: Boolean = true,
+    val reviewBeforeUpload: Boolean = false,
     val allowCellular: Boolean = false,
     val closedTestPromptShown: Boolean = false,
 )
