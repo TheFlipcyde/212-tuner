@@ -486,15 +486,12 @@ private fun GuideControls(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(advice.summary, color = Color.White, fontSize = 13.sp)
-                Text(advice.directionNote, color = Muted, fontSize = 12.sp)
-                Text(
-                    if (detectorReady) {
+                WhyTap(
+                    advice.directionNote + " " + if (detectorReady) {
                         "Detector: $detectorName. Tap a screw chip, then tap that screw on the image."
                     } else {
                         "Tap a screw chip, then tap that screw. Hold steady so the mark can follow."
                     },
-                    color = Muted,
-                    fontSize = 12.sp,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = onToggleOutline) {
@@ -916,9 +913,7 @@ private fun BowlCallout(advice: GuideAdvice) {
         if (advice.bowl.jetSummary.isNotBlank()) {
             Text(advice.bowl.jetSummary, color = Mint, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         }
-        Text(advice.bowl.detail, color = Color.White, fontSize = 13.sp)
-        Spacer(Modifier.height(4.dp))
-        Text(advice.bowl.safety, color = Muted, fontSize = 12.sp)
+        WhyTap("${advice.bowl.detail} ${advice.bowl.safety}")
     }
 }
 
