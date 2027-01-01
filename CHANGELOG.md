@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.3
+
+Contrast fix for the consent and training screens. This release does not add features.
+
+- Consent, review, and My contributions use readable text on both light and dark backgrounds.
+- Switch labels use the theme text color. Disabled buttons stay readable.
+- The app follows the phone light or dark theme.
+
+`versionCode` 11.
+
 ## 1.0.2
 
 Text declutter for the Stage 1 app. This release does not add a problem picker, diagnostics, camera sweep, cable-idle setup, automatic carb-setup detection, or choke.

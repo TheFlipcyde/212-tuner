@@ -27,6 +27,8 @@ import com.ryanbond.tuner212.BuildConfig
 import com.ryanbond.tuner212.ui.theme.Amber
 import com.ryanbond.tuner212.ui.theme.Bg
 import com.ryanbond.tuner212.ui.theme.Muted
+import com.ryanbond.tuner212.ui.theme.tunerButtonColors
+import com.ryanbond.tuner212.ui.theme.tunerOutlinedButtonColors
 
 @Composable
 fun FeedbackScreen(
@@ -76,11 +78,19 @@ fun FeedbackScreen(
             minLines = 3,
         )
         Spacer(Modifier.height(12.dp))
-        OutlinedButton(onClick = onPickScreenshot, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(
+            onClick = onPickScreenshot,
+            modifier = Modifier.fillMaxWidth(),
+            colors = tunerOutlinedButtonColors(),
+        ) {
             Text(if (screenshot == null) "Attach a screenshot (optional)" else "Screenshot attached — pick another")
         }
         if (screenshot != null) {
-            OutlinedButton(onClick = onClearScreenshot, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = onClearScreenshot,
+                modifier = Modifier.fillMaxWidth(),
+                colors = tunerOutlinedButtonColors(),
+            ) {
                 Text("Remove screenshot")
             }
         }
@@ -97,11 +107,16 @@ fun FeedbackScreen(
             onClick = { onSend(happened, expected) },
             modifier = Modifier.fillMaxWidth(),
             enabled = happened.isNotBlank() || expected.isNotBlank() || fromCrash,
+            colors = tunerButtonColors(),
         ) {
             Text("Open email app")
         }
         Spacer(Modifier.height(8.dp))
-        OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(
+            onClick = onCancel,
+            modifier = Modifier.fillMaxWidth(),
+            colors = tunerOutlinedButtonColors(),
+        ) {
             Text("Cancel")
         }
     }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -31,6 +32,8 @@ import com.ryanbond.tuner212.dsp.training.TrainingConsent
 import com.ryanbond.tuner212.ui.theme.Amber
 import com.ryanbond.tuner212.ui.theme.Bg
 import com.ryanbond.tuner212.ui.theme.Muted
+import com.ryanbond.tuner212.ui.theme.tunerButtonColors
+import com.ryanbond.tuner212.ui.theme.tunerOutlinedButtonColors
 import org.json.JSONObject
 
 @Composable
@@ -76,9 +79,14 @@ fun TrainingConsentScreen(
                 )
             },
             modifier = Modifier.fillMaxWidth(),
+            colors = tunerButtonColors(),
         ) { Text("I agree — turn on contributions") }
         Spacer(Modifier.height(8.dp))
-        OutlinedButton(onClick = onDecline, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(
+            onClick = onDecline,
+            modifier = Modifier.fillMaxWidth(),
+            colors = tunerOutlinedButtonColors(),
+        ) {
             Text("No thanks")
         }
     }
@@ -108,11 +116,19 @@ fun TrainingReviewScreen(
         )
         Spacer(Modifier.height(12.dp))
         if (pending.isNotEmpty()) {
-            Button(onClick = onApproveAll, modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = onApproveAll,
+                modifier = Modifier.fillMaxWidth(),
+                colors = tunerButtonColors(),
+            ) {
                 Text("Approve all ${pending.size}")
             }
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = onDiscardAll, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = onDiscardAll,
+                modifier = Modifier.fillMaxWidth(),
+                colors = tunerOutlinedButtonColors(),
+            ) {
                 Text("Discard all ${pending.size}")
             }
             Spacer(Modifier.height(12.dp))
@@ -122,7 +138,11 @@ fun TrainingReviewScreen(
             ReviewCard(item, payload, onApprove, onDiscard)
             Spacer(Modifier.height(12.dp))
         }
-        OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("Done") }
+        OutlinedButton(
+            onClick = onClose,
+            modifier = Modifier.fillMaxWidth(),
+            colors = tunerOutlinedButtonColors(),
+        ) { Text("Done") }
     }
 }
 
@@ -140,7 +160,11 @@ private fun ReviewCard(
     var start by remember { mutableFloatStateOf(0f) }
     var end by remember { mutableFloatStateOf(duration) }
     Column(Modifier.fillMaxWidth().background(com.ryanbond.tuner212.ui.theme.Surface).padding(12.dp)) {
-        Text(if (item.kind == "audio") "Engine audio clip" else "Carb camera frame", fontWeight = FontWeight.Bold)
+        Text(
+            if (item.kind == "audio") "Engine audio clip" else "Carb camera frame",
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
         Text(
             if (item.kind == "audio") {
                 "May include voices. Trim or discard before upload. RPM ${meta.opt("estimatedRpm")} · ${meta.optString("stabilityLabel")}"
@@ -151,9 +175,9 @@ private fun ReviewCard(
             fontSize = 13.sp,
         )
         if (item.kind == "audio") {
-            Text("Trim start ${"%.1f".format(start)} s")
+            Text("Trim start ${"%.1f".format(start)} s", color = MaterialTheme.colorScheme.onSurface)
             Slider(value = start, onValueChange = { start = it.coerceAtMost(end - 1f) }, valueRange = 0f..duration)
-            Text("Trim end ${"%.1f".format(end)} s")
+            Text("Trim end ${"%.1f".format(end)} s", color = MaterialTheme.colorScheme.onSurface)
             Slider(value = end, onValueChange = { end = it.coerceAtLeast(start + 1f) }, valueRange = 0f..duration)
             RowChips(label) { label = it }
             OutlinedTextField(value = tach, onValueChange = { tach = it }, label = { Text("Optional tach RPM") }, modifier = Modifier.fillMaxWidth())
@@ -170,8 +194,13 @@ private fun ReviewCard(
                 onApprove(item, meta.toString(), trimmed)
             },
             modifier = Modifier.fillMaxWidth(),
+            colors = tunerButtonColors(),
         ) { Text("Approve for upload") }
-        OutlinedButton(onClick = { onDiscard(item.id) }, modifier = Modifier.fillMaxWidth()) { Text("Discard") }
+        OutlinedButton(
+            onClick = { onDiscard(item.id) },
+            modifier = Modifier.fillMaxWidth(),
+            colors = tunerOutlinedButtonColors(),
+        ) { Text("Discard") }
     }
 }
 
@@ -199,16 +228,24 @@ fun TrainingContributionsScreen(
             Text("${item.kind} · ${item.status} · ${item.id.take(8)}", color = Muted)
         }
         Spacer(Modifier.height(16.dp))
-        Button(onClick = onDeleteAll, modifier = Modifier.fillMaxWidth()) { Text("Delete my contributions") }
+        Button(
+            onClick = onDeleteAll,
+            modifier = Modifier.fillMaxWidth(),
+            colors = tunerButtonColors(),
+        ) { Text("Delete my contributions") }
         Spacer(Modifier.height(8.dp))
-        OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("Close") }
+        OutlinedButton(
+            onClick = onClose,
+            modifier = Modifier.fillMaxWidth(),
+            colors = tunerOutlinedButtonColors(),
+        ) { Text("Close") }
     }
 }
 
 @Composable
 private fun RowSwitch(label: String, checked: Boolean, onChecked: (Boolean) -> Unit) {
     androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth()) {
-        Text(label, modifier = Modifier.weight(1f))
+        Text(label, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
         Switch(checked = checked, onCheckedChange = onChecked)
     }
 }

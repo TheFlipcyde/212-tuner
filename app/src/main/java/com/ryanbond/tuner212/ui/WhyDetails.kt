@@ -10,17 +10,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.sp
 import com.ryanbond.tuner212.ui.theme.Muted
+import com.ryanbond.tuner212.ui.theme.tunerTextButtonColors
 
 @Composable
-fun WhyTap(text: String) {
+fun WhyTap(text: String, color: Color = Muted, actionColor: Color = Color.Unspecified) {
     var open by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
-        TextButton(onClick = { open = !open }) {
-            Text(if (open) "Hide" else "Why?")
+        TextButton(onClick = { open = !open }, colors = tunerTextButtonColors()) {
+            Text(if (open) "Hide" else "Why?", color = actionColor)
         }
-        if (open) Text(text, color = Muted, fontSize = 13.sp)
+        if (open) Text(text, color = color, fontSize = 13.sp)
     }
 }
 
@@ -29,7 +31,7 @@ fun DetailsBlock(lines: List<String>) {
     if (lines.isEmpty()) return
     var open by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
-        TextButton(onClick = { open = !open }) {
+        TextButton(onClick = { open = !open }, colors = tunerTextButtonColors()) {
             Text(if (open) "Hide details" else "Details")
         }
         if (open) {

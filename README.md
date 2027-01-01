@@ -27,6 +27,10 @@ Minimum Android version: **8.0 (API 26)**.
 
 If you opt in, training uploads go to `https://tuner-training.apps.grok.bot` after you review them. The program stays off until you opt in.
 
+## 1.0.3
+
+See [CHANGELOG.md](CHANGELOG.md). Consent and training text meets contrast requirements in light and dark themes. No new features.
+
 ## 1.0.2
 
 See [CHANGELOG.md](CHANGELOG.md). The main screens show shorter labels. Longer explanations sit behind Why, and raw RPM details sit behind Details. The Stage 1 tools are unchanged.
