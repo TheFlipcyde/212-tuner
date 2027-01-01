@@ -238,21 +238,16 @@ private fun LiveScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("212 TUNER", color = Amber, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-        Text("For Predator 212 and clone engines", color = Muted, fontSize = 13.sp)
-        Text(
-            if (state.settings.engineMode == EngineMode.FOUR_STROKE) "4-stroke  ·  RPM = Hz × 120" else "2-stroke  ·  RPM = Hz × 60",
-            color = Muted,
-        )
+        Text("Live", color = Amber, fontWeight = FontWeight.Bold, fontSize = 26.sp)
+        Text("Hold the phone near the muffler.", color = Muted, fontSize = 13.sp)
         Spacer(Modifier.height(8.dp))
         val rpmText = state.rpm?.roundToInt()?.toString() ?: "----"
         Text(rpmText, fontSize = 92.sp, fontWeight = FontWeight.Black, color = if (state.locked) Amber else Muted)
         Text("RPM", color = Muted, fontSize = 20.sp)
-        val hz = state.firingHz?.let { String.format(Locale.US, "%.1f Hz firing", it) } ?: "listening for pulses"
-        Text(hz, color = Muted)
         Spacer(Modifier.height(8.dp))
         StabilityBanner(state)
         val pendingReview = state.trainingItems.count { it.status == "pending_review" }
@@ -265,14 +260,21 @@ private fun LiveScreen(
         Spacer(Modifier.height(8.dp))
         RpmGraph(state.graph, state.settings.minRpm, state.settings.maxRpm)
         Spacer(Modifier.height(8.dp))
-        Text(HealthyAcoustics.liveHint, color = Muted, fontSize = 13.sp)
+        WhyTap(HealthyAcoustics.liveHint)
+        DetailsBlock(
+            listOfNotNull(
+                state.firingHz?.let { String.format(Locale.US, "%.1f Hz firing", it) },
+                if (state.settings.engineMode == EngineMode.FOUR_STROKE) "4-stroke, RPM = Hz × 120" else "2-stroke, RPM = Hz × 60",
+                if (state.stabilityLabel == "Collecting") null else "Stability score ${state.stabilityScore}",
+            ),
+        )
         state.error?.let { Text(it, color = Danger, modifier = Modifier.padding(top = 8.dp)) }
         if (!state.micGranted && !state.settings.demoMode) {
             OutlinedButton(onClick = onRequestPermission, modifier = Modifier.padding(top = 8.dp)) {
                 Text("Grant microphone")
             }
         }
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
             Button(
                 onClick = onStartStop,
@@ -312,15 +314,9 @@ private fun StabilityBanner(state: TuneUiState) {
             .background(Surface)
             .padding(12.dp),
     ) {
-        val stabilityText = if (state.stabilityLabel == "Collecting") {
-            "Stability  —   Collecting"
-        } else {
-            "Stability  ${state.stabilityScore}   ${state.stabilityLabel}"
-        }
-        Text(stabilityText, color = color, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(state.stabilityLabel, color = color, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text(state.stabilityHint, color = Muted)
-        Text(HealthyAcoustics.leanHint, color = Muted, fontSize = 12.sp)
-        Text(HealthyAcoustics.richHint, color = Muted, fontSize = 12.sp)
+        WhyTap("${HealthyAcoustics.leanHint} ${HealthyAcoustics.richHint}")
     }
 }
 
@@ -349,13 +345,14 @@ private fun TuneScreen(
         Spacer(Modifier.height(8.dp))
         Text(stepTitle(step), fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
-        Text(stepBody(step, state), color = MaterialTheme.colorScheme.onBackground)
+        WhyTap(stepBody(step, state))
         Spacer(Modifier.height(12.dp))
         Text(
-            "Live: ${state.rpm?.roundToInt() ?: "----"} RPM    stability ${state.stabilityScore} ${state.stabilityLabel}",
+            "${state.rpm?.roundToInt() ?: "----"} RPM    ${state.stabilityLabel}",
             color = Amber,
             fontSize = 18.sp,
         )
+        DetailsBlock(listOf("Stability score ${state.stabilityScore}"))
         if (!state.listening) {
             Button(onClick = onStartStop, modifier = Modifier.padding(top = 8.dp)) { Text("Start listening") }
         }
@@ -543,7 +540,7 @@ private fun SetupScreen(
         }
         Spacer(Modifier.height(12.dp))
         Text("Expected RPM range  ${s.minRpm.roundToInt()} – ${s.maxRpm.roundToInt()}", fontWeight = FontWeight.Bold)
-        Text("A tight range prevents octave errors. Stock governed 212: about 1200–4200.", color = Muted, fontSize = 13.sp)
+        WhyTap("A tight range prevents octave errors. Stock governed 212: about 1200–4200.")
         Text("Min RPM")
         Slider(value = s.minRpm, onValueChange = { onSettings(s.copy(minRpm = it)) }, valueRange = 800f..3000f)
         Text("Max RPM")
@@ -585,32 +582,23 @@ private fun SetupScreen(
         if (!state.cameraGranted) {
             Button(onClick = onRequestCameraPermission) { Text("Request CAMERA") }
         }
-        Text("Open Cam to mark the idle screw, mixture screw, and bowl. Circles follow those marks while RPM stays live.", color = Muted, fontSize = 13.sp)
+        WhyTap("Open Cam to mark the idle screw, mixture screw, and bowl. Circles follow those marks while RPM stays live.")
         Spacer(Modifier.height(16.dp))
         Text("Safety", fontWeight = FontWeight.Bold, color = Danger)
-        Text(SAFETY_TEXT, color = Muted)
+        WhyTap(SAFETY_TEXT)
         Spacer(Modifier.height(12.dp))
         Text("Healthy sound", fontWeight = FontWeight.Bold)
-        Text(HealthyAcoustics.healthyHint, color = Muted)
-        Text(HealthyAcoustics.liveHint, color = Muted)
+        WhyTap("${HealthyAcoustics.healthyHint} ${HealthyAcoustics.liveHint}")
         Spacer(Modifier.height(16.dp))
         Text("Help", fontWeight = FontWeight.Bold)
-        Text(
-            "Report a bug or send feedback opens your email app. Nothing is uploaded until you send the message.",
-            color = Muted,
-            fontSize = 13.sp,
-        )
+        WhyTap("Report a bug or send feedback opens your email app. Nothing is uploaded until you send the message.")
         Spacer(Modifier.height(8.dp))
         Button(onClick = onOpenFeedback, modifier = Modifier.fillMaxWidth()) {
             Text("Report a bug / Send feedback")
         }
         Spacer(Modifier.height(16.dp))
         Text("Help improve 212 Tuner", fontWeight = FontWeight.Bold)
-        Text(
-            "Optional training data is off unless you opt in. Audio clips and marked carb photos can be reviewed before upload.",
-            color = Muted,
-            fontSize = 13.sp,
-        )
+        WhyTap("Optional training data is off unless you opt in. Audio clips and marked carb photos can be reviewed before upload.")
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text("Contribute training data", modifier = Modifier.weight(1f))
             Switch(

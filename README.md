@@ -27,6 +27,10 @@ Minimum Android version: **8.0 (API 26)**.
 
 If you opt in, training uploads go to `https://tuner-training.apps.grok.bot` after you review them. The program stays off until you opt in.
 
+## 1.0.2
+
+See [CHANGELOG.md](CHANGELOG.md). The main screens show shorter labels. Longer explanations sit behind Why, and raw RPM details sit behind Details. The Stage 1 tools are unchanged.
+
 ## 1.0.1
 
 See [CHANGELOG.md](CHANGELOG.md). The camera guide uses a larger preview, draws the turn on the screw that needs it, and dims the other marks. RPM lock, stability scoring, and the training review queue include the field-test fixes listed there.
