@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.ryanbond.tuner212.audio.EngineListener
 import com.ryanbond.tuner212.audio.ListenConfig
+import com.ryanbond.tuner212.audio.ListenPolicy
 import com.ryanbond.tuner212.audio.LiveSample
 import com.ryanbond.tuner212.data.AppTab
 import com.ryanbond.tuner212.data.CarbType
@@ -53,6 +54,7 @@ data class TuneUiState(
     val stabilityHint: String = "Start listening with the engine running.",
     val hunting: Boolean = false,
     val graph: List<Float> = emptyList(),
+    val graphAgeSec: List<Float> = emptyList(),
     val error: String? = null,
     val sessions: List<Session> = emptyList(),
     val selectedSessionId: String? = null,
@@ -275,7 +277,7 @@ class TuneViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectTab(tab: AppTab) {
         _state.update { it.copy(tab = tab) }
-        if (tab == AppTab.CAMERA && !_state.value.listening) {
+        if (ListenPolicy.tabChangeStartsListening(tab) && !_state.value.listening) {
             val s = _state.value
             if (s.micGranted || s.settings.demoMode) startListening()
         }
@@ -638,7 +640,14 @@ class TuneViewModel(application: Application) : AndroidViewModel(application) {
             learnBucket += sample
         }
 
-        val graph = sampleWindow.mapNotNull { it.smoothedRpm?.toFloat() }
+        val plotted = sampleWindow.filter { it.smoothedRpm != null }
+        val newestMs = plotted.lastOrNull()?.timestampMs
+        val graph = plotted.map { it.smoothedRpm!!.toFloat() }
+        val graphAgeSec = if (newestMs == null) {
+            emptyList()
+        } else {
+            plotted.map { ((newestMs - it.timestampMs).coerceAtLeast(0L)) / 1000f }
+        }
         _state.update {
             it.copy(
                 rpm = sample.smoothedRpm,
@@ -651,6 +660,7 @@ class TuneViewModel(application: Application) : AndroidViewModel(application) {
                 stabilityHint = sample.stability.hint,
                 hunting = sample.stability.hunting,
                 graph = graph,
+                graphAgeSec = graphAgeSec,
             )
         }
     }

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.5
+
+Bug fix, plus labels on the Live graph. This release does not add tuning features.
+
+- The microphone starts only from Listen, or from a guided step you started.
+- Switching tabs never starts a session.
+- If you started listening, it keeps running when you change tabs, and Live and Cam keep showing STOP.
+- The Live graph labels the Y axis RPM and the X axis Time (s), with tick values.
+
+`versionCode` 15.
+
 ## 1.0.4
 
 Review-before-upload default and shorter consent text. This release does not add features.
