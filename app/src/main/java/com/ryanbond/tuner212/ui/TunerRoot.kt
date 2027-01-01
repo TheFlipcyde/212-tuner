@@ -19,7 +19,6 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
@@ -60,11 +59,14 @@ import com.ryanbond.tuner212.ui.theme.Danger
 import com.ryanbond.tuner212.ui.theme.Mint
 import com.ryanbond.tuner212.ui.theme.Muted
 import com.ryanbond.tuner212.ui.theme.Surface
+import com.ryanbond.tuner212.ui.theme.tunerButtonColors
+import com.ryanbond.tuner212.ui.theme.tunerOutlinedButtonColors
 import com.ryanbond.tuner212.dsp.EngineMode
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.ryanbond.tuner212.ui.theme.tunerTextButtonColors
 
 @Composable
 fun TunerRoot(
@@ -105,10 +107,10 @@ fun TunerRoot(
                 Text("Closed-test builds can optionally share short engine clips and marked carb photos to train better RPM and screw detection. This is off by default. You can review every item before it uploads.")
             },
             confirmButton = {
-                TextButton(onClick = onOpenTrainingConsent) { Text("Review and choose") }
+                TextButton(onClick = onOpenTrainingConsent, colors = tunerTextButtonColors()) { Text("Review and choose") }
             },
             dismissButton = {
-                TextButton(onClick = onDismissTrainingPrompt) { Text("Not now") }
+                TextButton(onClick = onDismissTrainingPrompt, colors = tunerTextButtonColors()) { Text("Not now") }
             },
         )
     }
@@ -120,10 +122,10 @@ fun TunerRoot(
                 Text("The last crash was saved on this phone. You can open a feedback email with the stack trace, or dismiss and report later from Setup.")
             },
             confirmButton = {
-                TextButton(onClick = onOpenCrashFeedback) { Text("Report a bug") }
+                TextButton(onClick = onOpenCrashFeedback, colors = tunerTextButtonColors()) { Text("Report a bug") }
             },
             dismissButton = {
-                TextButton(onClick = onDismissCrashPrompt) { Text("Not now") }
+                TextButton(onClick = onDismissCrashPrompt, colors = tunerTextButtonColors()) { Text("Not now") }
             },
         )
     }
@@ -253,7 +255,7 @@ private fun LiveScreen(
         val pendingReview = state.trainingItems.count { it.status == "pending_review" }
         if (state.trainingConsent.optedIn && state.trainingConsent.reviewBeforeUpload && pendingReview > 0) {
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = onOpenTrainingReview, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = onOpenTrainingReview, modifier = Modifier.fillMaxWidth(), colors = tunerOutlinedButtonColors()) {
                 Text("$pendingReview clip(s) waiting for review")
             }
         }
@@ -270,7 +272,7 @@ private fun LiveScreen(
         )
         state.error?.let { Text(it, color = Danger, modifier = Modifier.padding(top = 8.dp)) }
         if (!state.micGranted && !state.settings.demoMode) {
-            OutlinedButton(onClick = onRequestPermission, modifier = Modifier.padding(top = 8.dp)) {
+            OutlinedButton(onClick = onRequestPermission, modifier = Modifier.padding(top = 8.dp), colors = tunerOutlinedButtonColors()) {
                 Text("Grant microphone")
             }
         }
@@ -281,7 +283,10 @@ private fun LiveScreen(
                 modifier = Modifier
                     .weight(1f)
                     .height(64.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = if (state.listening) Danger else Amber),
+                colors = tunerButtonColors(
+                    containerColor = if (state.listening) Danger else Amber,
+                    contentColor = if (state.listening) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onPrimary,
+                ),
             ) {
                 Text(if (state.listening) "STOP" else "LISTEN", fontSize = 22.sp, fontWeight = FontWeight.Bold)
             }
@@ -289,6 +294,7 @@ private fun LiveScreen(
                 onClick = { onSaveSessionNote("Manual snapshot") },
                 modifier = Modifier.height(64.dp),
                 enabled = state.rpm != null,
+                colors = tunerOutlinedButtonColors(),
             ) { Text("Log") }
         }
         if (state.trainingConsent.optedIn) {
@@ -296,6 +302,7 @@ private fun LiveScreen(
                 onClick = onSaveTrainingClip,
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 enabled = state.listening && !state.settings.demoMode,
+                colors = tunerOutlinedButtonColors(),
             ) { Text("Save 8s training clip") }
         }
     }
@@ -354,7 +361,7 @@ private fun TuneScreen(
         )
         DetailsBlock(listOf("Stability score ${state.stabilityScore}"))
         if (!state.listening) {
-            Button(onClick = onStartStop, modifier = Modifier.padding(top = 8.dp)) { Text("Start listening") }
+            Button(onClick = onStartStop, modifier = Modifier.padding(top = 8.dp), colors = tunerButtonColors()) { Text("Start listening") }
         }
         if (step == WizardStep.CARB_ID) {
             Spacer(Modifier.height(8.dp))
@@ -383,26 +390,27 @@ private fun TuneScreen(
             Text(directionStatus(state), color = Mint)
             if (state.learnNote.isNotBlank()) Text(state.learnNote, color = Amber)
             if (state.learnPhase == LearnPhase.IDLE || state.learnPhase == LearnPhase.DONE) {
-                Button(onClick = onStartDirectionLearn) { Text("Start 1/8-turn learn") }
+                Button(onClick = onStartDirectionLearn, colors = tunerButtonColors()) { Text("Start 1/8-turn learn") }
             }
             if (state.learnPhase == LearnPhase.WAIT_CLOCKWISE) {
-                Button(onClick = { onConfirmLearnTurn(1) }) { Text("I turned it 1/8 CW") }
+                Button(onClick = { onConfirmLearnTurn(1) }, colors = tunerButtonColors()) { Text("I turned it 1/8 CW") }
             }
             if (state.learnPhase == LearnPhase.WAIT_COUNTERCLOCKWISE) {
-                Button(onClick = { onConfirmLearnTurn(-1) }) { Text("I turned it 1/8 CCW") }
+                Button(onClick = { onConfirmLearnTurn(-1) }, colors = tunerButtonColors()) { Text("I turned it 1/8 CCW") }
             }
         }
         if (step == WizardStep.MIXTURE_SWEEP) {
             Spacer(Modifier.height(8.dp))
             Text("Screw position: ${formatTurns(state.wizardTurns)} from start", color = Mint)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { onWizard(null, state.wizardTurns - 0.125) }) { Text("− 1/8") }
-                OutlinedButton(onClick = { onWizard(null, state.wizardTurns + 0.125) }) { Text("+ 1/8") }
+                OutlinedButton(onClick = { onWizard(null, state.wizardTurns - 0.125) }, colors = tunerOutlinedButtonColors()) { Text("− 1/8") }
+                OutlinedButton(onClick = { onWizard(null, state.wizardTurns + 0.125) }, colors = tunerOutlinedButtonColors()) { Text("+ 1/8") }
             }
             Button(
                 onClick = onRecordWizardSample,
                 enabled = !state.recordingSample,
                 modifier = Modifier.padding(top = 8.dp),
+                colors = tunerButtonColors(),
             ) { Text(if (state.recordingSample) "Recording…" else "Record 5 s at this setting") }
             if (state.wizardNote.isNotBlank()) Text(state.wizardNote, color = Muted)
             state.wizardSamples.forEach { sample ->
@@ -429,12 +437,14 @@ private fun TuneScreen(
             OutlinedButton(
                 onClick = { if (index > 0) onWizard(steps[index - 1], null) },
                 enabled = index > 0,
+                colors = tunerOutlinedButtonColors(),
             ) { Text("Back") }
             Button(
                 onClick = {
                     val next = steps.getOrNull(index + 1) ?: WizardStep.DONE
                     onWizard(next, null)
                 },
+            colors = tunerButtonColors(),
             ) { Text(if (index == steps.lastIndex) "Finish" else "Next") }
         }
     }
@@ -455,7 +465,7 @@ private fun LogScreen(
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("Session log", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Amber)
-            OutlinedButton(onClick = onClearLog) { Text("Clear") }
+            OutlinedButton(onClick = onClearLog, colors = tunerOutlinedButtonColors()) { Text("Clear") }
         }
         if (state.sessions.isEmpty()) {
             Text("No readings yet. Start listening and tap Log, or record wizard samples.", color = Muted)
@@ -469,7 +479,7 @@ private fun LogScreen(
                     .background(if (selected) Surface else Bg)
                     .padding(8.dp),
             ) {
-                OutlinedButton(onClick = { onSelectSession(if (selected) null else session.id) }) {
+                OutlinedButton(onClick = { onSelectSession(if (selected) null else session.id) }, colors = tunerOutlinedButtonColors()) {
                     Text("${session.title}  ·  ${session.readings.size} readings")
                 }
                 if (selected) {
@@ -546,10 +556,10 @@ private fun SetupScreen(
         Text("Max RPM")
         Slider(value = s.maxRpm, onValueChange = { onSettings(s.copy(maxRpm = it)) }, valueRange = 2500f..7500f)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { onSettings(s.copy(minRpm = 1200f, maxRpm = 4200f, governedWotRpm = 3600f)) }) {
+            OutlinedButton(onClick = { onSettings(s.copy(minRpm = 1200f, maxRpm = 4200f, governedWotRpm = 3600f)) }, colors = tunerOutlinedButtonColors()) {
                 Text("Stock 212")
             }
-            OutlinedButton(onClick = { onSettings(s.copy(minRpm = 1200f, maxRpm = 7000f, governedWotRpm = 3600f)) }) {
+            OutlinedButton(onClick = { onSettings(s.copy(minRpm = 1200f, maxRpm = 7000f, governedWotRpm = 3600f)) }, colors = tunerOutlinedButtonColors()) {
                 Text("Modified")
             }
         }
@@ -567,7 +577,7 @@ private fun SetupScreen(
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.weight(1f)) {
-                Text("Demo signal", fontWeight = FontWeight.Bold)
+                Text("Demo signal", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 Text("Play a synthetic 1800 RPM 212 so you can try the UI without an engine.", color = Muted, fontSize = 13.sp)
             }
             Switch(checked = s.demoMode, onCheckedChange = { onSettings(s.copy(demoMode = it)) })
@@ -575,12 +585,12 @@ private fun SetupScreen(
         Spacer(Modifier.height(12.dp))
         Text("Microphone: ${if (state.micGranted) "granted" else "not granted"}", color = if (state.micGranted) Mint else Danger)
         if (!state.micGranted) {
-            Button(onClick = onRequestPermission) { Text("Request RECORD_AUDIO") }
+            Button(onClick = onRequestPermission, colors = tunerButtonColors()) { Text("Request RECORD_AUDIO") }
         }
         Spacer(Modifier.height(8.dp))
         Text("Camera: ${if (state.cameraGranted) "granted" else "not granted"}", color = if (state.cameraGranted) Mint else Danger)
         if (!state.cameraGranted) {
-            Button(onClick = onRequestCameraPermission) { Text("Request CAMERA") }
+            Button(onClick = onRequestCameraPermission, colors = tunerButtonColors()) { Text("Request CAMERA") }
         }
         WhyTap("Open Cam to mark the idle screw, mixture screw, and bowl. Circles follow those marks while RPM stays live.")
         Spacer(Modifier.height(16.dp))
@@ -593,14 +603,14 @@ private fun SetupScreen(
         Text("Help", fontWeight = FontWeight.Bold)
         WhyTap("Report a bug or send feedback opens your email app. Nothing is uploaded until you send the message.")
         Spacer(Modifier.height(8.dp))
-        Button(onClick = onOpenFeedback, modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = onOpenFeedback, modifier = Modifier.fillMaxWidth(), colors = tunerButtonColors()) {
             Text("Report a bug / Send feedback")
         }
         Spacer(Modifier.height(16.dp))
         Text("Help improve 212 Tuner", fontWeight = FontWeight.Bold)
         WhyTap("Optional training data is off unless you opt in. Audio clips and marked carb photos can be reviewed before upload.")
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text("Contribute training data", modifier = Modifier.weight(1f))
+            Text("Contribute training data", modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
             Switch(
                 checked = state.trainingConsent.optedIn,
                 onCheckedChange = { enabled ->
@@ -611,31 +621,43 @@ private fun SetupScreen(
         }
         if (state.trainingConsent.optedIn) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text("Review each item before upload", modifier = Modifier.weight(1f))
+                Text("Review each item before upload", modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
                 Switch(
                     checked = state.trainingConsent.reviewBeforeUpload,
                     onCheckedChange = { onTrainingConsentChange(state.trainingConsent.copy(reviewBeforeUpload = it)) },
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text("Allow cellular uploads", modifier = Modifier.weight(1f))
+                Text("Allow cellular uploads", modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
                 Switch(
                     checked = state.trainingConsent.allowCellular,
                     onCheckedChange = { onTrainingConsentChange(state.trainingConsent.copy(allowCellular = it)) },
                 )
             }
             val pendingReview = state.trainingItems.count { it.status == "pending_review" }
-            OutlinedButton(onClick = onOpenTrainingReview, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = onOpenTrainingReview,
+                modifier = Modifier.fillMaxWidth(),
+                colors = tunerOutlinedButtonColors(),
+            ) {
                 Text(
                     if (pendingReview == 0) "Review pending contributions"
                     else "Review $pendingReview waiting contribution(s)",
                 )
             }
-            OutlinedButton(onClick = onOpenTrainingContributions, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = onOpenTrainingContributions,
+                modifier = Modifier.fillMaxWidth(),
+                colors = tunerOutlinedButtonColors(),
+            ) {
                 Text("My contributions")
             }
         } else {
-            OutlinedButton(onClick = onOpenTrainingConsent, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = onOpenTrainingConsent,
+                modifier = Modifier.fillMaxWidth(),
+                colors = tunerOutlinedButtonColors(),
+            ) {
                 Text("Read what opting in collects")
             }
         }
@@ -771,7 +793,11 @@ private fun JetChangeFields(state: TuneUiState, onLogJetChange: (String) -> Unit
             modifier = Modifier.weight(1f),
             singleLine = true,
         )
-        Button(onClick = { onLogJetChange(draft) }, enabled = draft.isNotBlank() && !state.pendingJetAfter) {
+        Button(
+            onClick = { onLogJetChange(draft) },
+            enabled = draft.isNotBlank() && !state.pendingJetAfter,
+            colors = tunerButtonColors(),
+        ) {
             Text("Log jet")
         }
     }
@@ -846,6 +872,7 @@ private fun CarbProfileFields(settings: TuneSettings, onSettings: (TuneSettings)
             val parsed = JetAdvisor.parseSize(mainDraft, profile.scale)
             onSettings(settings.copy(jetProfile = profile.copy(mainJet = parsed)))
         },
+    colors = tunerOutlinedButtonColors(),
     ) { Text("Save main jet") }
     OutlinedTextField(
         value = pilotDraft,
@@ -859,23 +886,24 @@ private fun CarbProfileFields(settings: TuneSettings, onSettings: (TuneSettings)
             val parsed = if (pilotDraft.isBlank()) null else JetAdvisor.parseSize(pilotDraft, profile.scale)
             onSettings(settings.copy(jetProfile = profile.copy(pilotJet = parsed)))
         },
+    colors = tunerOutlinedButtonColors(),
     ) { Text("Save pilot jet") }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Text("Air filter removed / high-flow", modifier = Modifier.weight(1f))
+        Text("Air filter removed / high-flow", modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
         Switch(
             checked = profile.airFilterRemoved,
             onCheckedChange = { onSettings(settings.copy(jetProfile = profile.copy(airFilterRemoved = it))) },
         )
     }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Text("Exhaust modified", modifier = Modifier.weight(1f))
+        Text("Exhaust modified", modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
         Switch(
             checked = profile.exhaustMod,
             onCheckedChange = { onSettings(settings.copy(jetProfile = profile.copy(exhaustMod = it))) },
         )
     }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Text("Governor removed", modifier = Modifier.weight(1f))
+        Text("Governor removed", modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
         Switch(
             checked = profile.governorRemoved,
             onCheckedChange = { onSettings(settings.copy(jetProfile = profile.copy(governorRemoved = it))) },

@@ -84,17 +84,19 @@ import com.ryanbond.tuner212.dsp.guide.GuideSample
 import com.ryanbond.tuner212.dsp.guide.MixtureDirection
 import com.ryanbond.tuner212.dsp.guide.MixtureScrewKind
 import com.ryanbond.tuner212.dsp.guide.TurnDirection
-import com.ryanbond.tuner212.ui.theme.Amber
-import com.ryanbond.tuner212.ui.theme.Danger
-import com.ryanbond.tuner212.ui.theme.Mint
-import com.ryanbond.tuner212.ui.theme.Muted
-import com.ryanbond.tuner212.ui.theme.Surface
+import com.ryanbond.tuner212.ui.theme.CameraOverlayTheme
+import com.ryanbond.tuner212.ui.theme.OverlayAmber
+import com.ryanbond.tuner212.ui.theme.OverlayDanger
+import com.ryanbond.tuner212.ui.theme.OverlayMint
+import com.ryanbond.tuner212.ui.theme.OverlayMuted
 import java.util.concurrent.Executors
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import com.ryanbond.tuner212.ui.theme.tunerButtonColors
+import com.ryanbond.tuner212.ui.theme.tunerOutlinedButtonColors
 
 @Composable
 fun CameraGuideScreen(
@@ -181,8 +183,8 @@ fun CameraGuideScreen(
         } else {
             Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
                 Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Camera permission is required for the carb guide.", color = Danger)
-                    Button(onClick = onRequestCameraPermission) { Text("Grant camera") }
+                    Text("Camera permission is required for the carb guide.", color = OverlayDanger)
+                    Button(onClick = onRequestCameraPermission, colors = tunerButtonColors()) { Text("Grant camera") }
                 }
             }
         }
@@ -274,6 +276,7 @@ fun CameraGuideScreen(
         )
     }
 
+    CameraOverlayTheme {
     if (landscape) {
         Row(Modifier.fillMaxSize().background(Color.Black)) {
             Box(Modifier.weight(1f).fillMaxHeight()) {
@@ -324,6 +327,7 @@ fun CameraGuideScreen(
             )
         }
     }
+    }
 }
 
 @Composable
@@ -358,13 +362,13 @@ private fun GuideTopChips(
             ) {
                 Text(
                     "${state.rpm?.roundToInt() ?: "----"} RPM",
-                    color = if (state.locked) Amber else Color.White,
+                    color = if (state.locked) OverlayAmber else Color.White,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Black,
                 )
                 Text(
                     "${state.stabilityScore} ${state.stabilityLabel}",
-                    color = if (state.stabilityScore >= 70) Mint else Amber,
+                    color = if (state.stabilityScore >= 70) OverlayMint else OverlayAmber,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -375,7 +379,7 @@ private fun GuideTopChips(
                 fontWeight = FontWeight.Black,
                 fontSize = 13.sp,
                 modifier = Modifier
-                    .background(if (state.listening) Danger else Amber, RoundedCornerShape(20.dp))
+                    .background(if (state.listening) OverlayDanger else OverlayAmber, RoundedCornerShape(20.dp))
                     .clickable(onClick = onStartStop)
                     .padding(horizontal = 14.dp, vertical = 8.dp),
             )
@@ -413,7 +417,7 @@ private fun OverlayChip(selected: Boolean, label: String, onClick: () -> Unit) {
         fontWeight = FontWeight.Bold,
         fontSize = 13.sp,
         modifier = Modifier
-            .background(if (selected) Amber else Color(0xCC000000), RoundedCornerShape(16.dp))
+            .background(if (selected) OverlayAmber else Color(0xCC000000), RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
     )
@@ -461,20 +465,20 @@ private fun GuideControls(
             Column(Modifier.weight(1f)) {
                 Text(
                     cueHeadline(cue, advice),
-                    color = Amber,
+                    color = OverlayAmber,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
                 )
                 if (lost.isNotEmpty()) {
                     Text(
                         "Lost ${lost.joinToString { guideScrewLabel(it.kind, state.settings.mixtureScrewKind) }} — tap again.",
-                        color = Danger,
+                        color = OverlayDanger,
                         fontSize = 12.sp,
                     )
                 }
             }
             if (!landscape) {
-                Text(if (sheetOpen) "Hide" else "More", color = Mint, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(if (sheetOpen) "Hide" else "More", color = OverlayMint, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             }
         }
         if (sheetOpen) {
@@ -492,45 +496,47 @@ private fun GuideControls(
                     } else {
                         "Tap a screw chip, then tap that screw. Hold steady so the mark can follow."
                     },
+                    color = OverlayMuted,
+                    actionColor = OverlayAmber,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onToggleOutline) {
+                    OutlinedButton(onClick = onToggleOutline, colors = tunerOutlinedButtonColors()) {
                         Text(if (outlineMode) "Outline on" else "Align outline")
                     }
                     if (outlineMode) {
-                        Button(onClick = onLockOutline) { Text("Lock outline") }
+                        Button(onClick = onLockOutline, colors = tunerButtonColors()) { Text("Lock outline") }
                     }
-                    OutlinedButton(onClick = onClear) { Text("Clear marks") }
+                    OutlinedButton(onClick = onClear, colors = tunerOutlinedButtonColors()) { Text("Clear marks") }
                 }
                 if (showMixture) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        Text("Mixture screw at limit", modifier = Modifier.weight(1f), color = Muted)
+                        Text("Mixture screw at limit", modifier = Modifier.weight(1f), color = OverlayMuted)
                         Switch(checked = state.mixtureAtLimit, onCheckedChange = onMixtureAtLimit)
                     }
-                    Text(directionStatus(state), color = Mint, fontSize = 13.sp)
+                    Text(directionStatus(state), color = OverlayMint, fontSize = 13.sp)
                     if (state.learnPhase == com.ryanbond.tuner212.data.LearnPhase.IDLE ||
                         state.learnPhase == com.ryanbond.tuner212.data.LearnPhase.DONE
                     ) {
-                        OutlinedButton(onClick = onStartDirectionLearn) { Text("Learn mixture direction") }
+                        OutlinedButton(onClick = onStartDirectionLearn, colors = tunerOutlinedButtonColors()) { Text("Learn mixture direction") }
                     }
-                    if (state.learnNote.isNotBlank()) Text(state.learnNote, color = Amber, fontSize = 13.sp)
+                    if (state.learnNote.isNotBlank()) Text(state.learnNote, color = OverlayAmber, fontSize = 13.sp)
                     if (state.learnPhase == com.ryanbond.tuner212.data.LearnPhase.WAIT_CLOCKWISE) {
-                        Button(onClick = { onConfirmLearnTurn(1) }) { Text("I turned it 1/8 CW") }
+                        Button(onClick = { onConfirmLearnTurn(1) }, colors = tunerButtonColors()) { Text("I turned it 1/8 CW") }
                     }
                     if (state.learnPhase == com.ryanbond.tuner212.data.LearnPhase.WAIT_COUNTERCLOCKWISE) {
-                        Button(onClick = { onConfirmLearnTurn(-1) }) { Text("I turned it 1/8 CCW") }
+                        Button(onClick = { onConfirmLearnTurn(-1) }, colors = tunerButtonColors()) { Text("I turned it 1/8 CCW") }
                     }
-                    Text("If the camera cannot read the slot, confirm the turn:", color = Muted, fontSize = 12.sp)
+                    Text("If the camera cannot read the slot, confirm the turn:", color = OverlayMuted, fontSize = 12.sp)
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        OutlinedButton(onClick = { onConfirmUserTurn(1) }) { Text("1/8 CW") }
-                        OutlinedButton(onClick = { onConfirmUserTurn(-1) }) { Text("1/8 CCW") }
-                        OutlinedButton(onClick = { onConfirmUserTurn(2) }) { Text("1/4 CW") }
-                        OutlinedButton(onClick = { onConfirmUserTurn(-2) }) { Text("1/4 CCW") }
+                        OutlinedButton(onClick = { onConfirmUserTurn(1) }, colors = tunerOutlinedButtonColors()) { Text("1/8 CW") }
+                        OutlinedButton(onClick = { onConfirmUserTurn(-1) }, colors = tunerOutlinedButtonColors()) { Text("1/8 CCW") }
+                        OutlinedButton(onClick = { onConfirmUserTurn(2) }, colors = tunerOutlinedButtonColors()) { Text("1/4 CW") }
+                        OutlinedButton(onClick = { onConfirmUserTurn(-2) }, colors = tunerOutlinedButtonColors()) { Text("1/4 CCW") }
                     }
-                    if (state.lastTurnNote.isNotBlank()) Text(state.lastTurnNote, color = Muted, fontSize = 12.sp)
+                    if (state.lastTurnNote.isNotBlank()) Text(state.lastTurnNote, color = OverlayMuted, fontSize = 12.sp)
                 }
                 if (advice.bowl.show) {
                     BowlCallout(advice)
@@ -540,7 +546,12 @@ private fun GuideControls(
                     Spacer(Modifier.height(4.dp))
                     Button(
                         onClick = onStartStop,
-                        colors = ButtonDefaults.buttonColors(containerColor = if (state.listening) Danger else Amber),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (state.listening) OverlayDanger else OverlayAmber,
+                            contentColor = Color.Black,
+                            disabledContainerColor = Color(0xFF24303A),
+                            disabledContentColor = OverlayMuted,
+                        ),
                     ) {
                         Text(if (state.listening) "STOP" else "LISTEN")
                     }
@@ -548,7 +559,7 @@ private fun GuideControls(
                 // markTarget is chosen from the top chips; keep the selected name visible in the sheet.
                 Text(
                     "Marking: ${guideScrewLabel(markTarget, state.settings.mixtureScrewKind)}",
-                    color = Muted,
+                    color = OverlayMuted,
                     fontSize = 12.sp,
                 )
             }
@@ -723,7 +734,7 @@ private fun GuideOverlay(
             val active = !outlineMode && cue.target == point.kind && point.locked
             val label = guideScrewLabel(point.kind, mixtureKind)
             if (!point.locked) {
-                drawHighlightRing(center, ring, Danger.copy(alpha = if (dimmed) 0.55f else 1f), dimmed)
+                drawHighlightRing(center, ring, OverlayDanger.copy(alpha = if (dimmed) 0.55f else 1f), dimmed)
                 drawOutlinedLabel(label, center, ring, Color.White.copy(alpha = 0.85f), dimmed = true, preferBelow = center.y < 260.dp.toPx())
                 return@forEach
             }
@@ -744,14 +755,14 @@ private fun GuideOverlay(
                 drawOutlinedLabel(label, center, dimRing, Color.White.copy(alpha = 0.78f), dimmed = true, preferBelow = center.y < 260.dp.toPx())
                 return@forEach
             }
-            val ringColor = if (active) Amber else Mint
+            val ringColor = if (active) OverlayAmber else OverlayMint
             drawHighlightRing(center, ring, ringColor, dimmed = false)
             if (active && cue.needsTurn) {
                 drawTurnArrow(
                     center = center,
                     radius = arrowRadius,
                     clockwise = cue.direction == TurnDirection.CLOCKWISE,
-                    color = Amber,
+                    color = OverlayAmber,
                 )
                 drawAmountBadge(cue.amountLabel, center, arrowRadius, size.width)
             } else if (active && cue.bowlChange) {
@@ -855,7 +866,7 @@ private fun DrawScope.drawAmountBadge(amount: String, center: Offset, ring: Floa
         cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx(), 8.dp.toPx()),
     )
     drawRoundRect(
-        color = Amber,
+        color = OverlayAmber,
         topLeft = Offset(left, top),
         size = Size(badgeW, badgeH),
         cornerRadius = androidx.compose.ui.geometry.CornerRadius(7.dp.toPx(), 7.dp.toPx()),
@@ -909,11 +920,11 @@ private fun BowlCallout(advice: GuideAdvice) {
             .background(Color(0xFF3A2208))
             .padding(10.dp),
     ) {
-        Text(advice.bowl.headline, color = Amber, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        Text(advice.bowl.headline, color = OverlayAmber, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         if (advice.bowl.jetSummary.isNotBlank()) {
-            Text(advice.bowl.jetSummary, color = Mint, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Text(advice.bowl.jetSummary, color = OverlayMint, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         }
-        WhyTap("${advice.bowl.detail} ${advice.bowl.safety}")
+        WhyTap("${advice.bowl.detail} ${advice.bowl.safety}", color = OverlayMuted, actionColor = OverlayAmber)
     }
 }
 
@@ -985,7 +996,7 @@ private fun JetChangeRow(state: TuneUiState, onLogJetChange: (String) -> Unit) {
             com.ryanbond.tuner212.dsp.guide.JetAdvisor.formatSize(it, state.settings.jetProfile.scale)
         } ?: "")
     }
-    Text("Log the jet you installed so before/after RPM can be compared.", color = Muted, fontSize = 12.sp)
+    Text("Log the jet you installed so before/after RPM can be compared.", color = OverlayMuted, fontSize = 12.sp)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         androidx.compose.material3.OutlinedTextField(
             value = draft,
@@ -994,7 +1005,16 @@ private fun JetChangeRow(state: TuneUiState, onLogJetChange: (String) -> Unit) {
             modifier = Modifier.weight(1f),
             singleLine = true,
         )
-        Button(onClick = { onLogJetChange(draft) }, enabled = draft.isNotBlank() && !state.pendingJetAfter) {
+        Button(
+            onClick = { onLogJetChange(draft) },
+            enabled = draft.isNotBlank() && !state.pendingJetAfter,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = OverlayAmber,
+                contentColor = Color.Black,
+                disabledContainerColor = Color(0xFF24303A),
+                disabledContentColor = OverlayMuted,
+            ),
+        ) {
             Text("Log jet")
         }
     }

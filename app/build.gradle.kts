@@ -26,8 +26,8 @@ android {
         applicationId = "com.ryanbond.tuner212"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.0.2"
+        versionCode = 11
+        versionName = "1.0.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Change this one field before Play upload. Feedback opens the user's email app; nothing is uploaded automatically.
         buildConfigField("String", "FEEDBACK_EMAIL", "\"feedback@example.com\"")

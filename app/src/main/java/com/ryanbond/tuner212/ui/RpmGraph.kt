@@ -21,12 +21,15 @@ fun RpmGraph(
     maxRpm: Float,
     modifier: Modifier = Modifier,
 ) {
+    val surface = Surface
+    val muted = Muted
+    val amber = Amber
     Canvas(
         modifier = modifier
             .fillMaxWidth()
             .height(140.dp),
     ) {
-        drawRect(Surface)
+        drawRect(surface)
         val lo = minRpm
         val hi = maxRpm.coerceAtLeast(lo + 100f)
         fun yFor(rpm: Float): Float {
@@ -37,7 +40,7 @@ fun RpmGraph(
         listOf(1800f, 3600f).forEach { mark ->
             if (mark in lo..hi) {
                 val y = yFor(mark)
-                drawLine(Muted.copy(alpha = 0.35f), Offset(0f, y), Offset(size.width, y), strokeWidth = 2f)
+                drawLine(muted.copy(alpha = 0.55f), Offset(0f, y), Offset(size.width, y), strokeWidth = 2f)
             }
         }
         if (samples.size < 2) return@Canvas
@@ -47,6 +50,6 @@ fun RpmGraph(
             val y = yFor(rpm)
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
-        drawPath(path, Amber, style = Stroke(width = 5f, cap = StrokeCap.Round))
+        drawPath(path, amber, style = Stroke(width = 5f, cap = StrokeCap.Round))
     }
 }
