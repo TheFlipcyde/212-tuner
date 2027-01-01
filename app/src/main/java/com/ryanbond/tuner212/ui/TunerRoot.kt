@@ -260,7 +260,7 @@ private fun LiveScreen(
             }
         }
         Spacer(Modifier.height(8.dp))
-        RpmGraph(state.graph, state.settings.minRpm, state.settings.maxRpm)
+        RpmGraph(state.graph, state.settings.minRpm, state.settings.maxRpm, state.graphAgeSec)
         Spacer(Modifier.height(8.dp))
         WhyTap(HealthyAcoustics.liveHint)
         DetailsBlock(

@@ -27,6 +27,10 @@ Minimum Android version: **8.0 (API 26)**.
 
 If you opt in, training uploads go to `https://tuner-training.apps.grok.bot`. Review before upload is off by default for new installs and new opt-ins. The program stays off until you opt in.
 
+## 1.0.5
+
+See [CHANGELOG.md](CHANGELOG.md). Opening Cam no longer starts listening. The microphone starts only from Listen or a guided step you started. The Live graph labels RPM and time. No new tuning features.
+
 ## 1.0.4
 
 See [CHANGELOG.md](CHANGELOG.md). Review before upload is off by default for new installs and new opt-ins. Consent text is shorter. No new features.
