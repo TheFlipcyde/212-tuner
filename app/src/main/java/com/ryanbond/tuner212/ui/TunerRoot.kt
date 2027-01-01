@@ -104,7 +104,7 @@ fun TunerRoot(
             onDismissRequest = onDismissTrainingPrompt,
             title = { Text("Help improve 212 Tuner?") },
             text = {
-                Text("Closed-test builds can optionally share short engine clips and marked carb photos to train better RPM and screw detection. This is off by default. You can review every item before it uploads.")
+                Text("Optional. Short recordings of the engine sound may pick up nearby voices or background sound. You can see and delete what you send in My contributions.")
             },
             confirmButton = {
                 TextButton(onClick = onOpenTrainingConsent, colors = tunerTextButtonColors()) { Text("Review and choose") }
@@ -608,7 +608,7 @@ private fun SetupScreen(
         }
         Spacer(Modifier.height(16.dp))
         Text("Help improve 212 Tuner", fontWeight = FontWeight.Bold)
-        WhyTap("Optional training data is off unless you opt in. Audio clips and marked carb photos can be reviewed before upload.")
+        WhyTap("Optional and off unless you opt in. Clips are short engine-sound recordings. See or delete what you send in My contributions.")
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text("Contribute training data", modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
             Switch(

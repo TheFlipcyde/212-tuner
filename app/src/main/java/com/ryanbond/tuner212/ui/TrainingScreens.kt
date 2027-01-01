@@ -42,7 +42,7 @@ fun TrainingConsentScreen(
     onAccept: (TrainingConsent) -> Unit,
     onDecline: () -> Unit,
 ) {
-    var review by remember { mutableStateOf(consent.reviewBeforeUpload) }
+    var review by remember { mutableStateOf(if (consent.optedIn) consent.reviewBeforeUpload else false) }
     var cellular by remember { mutableStateOf(consent.allowCellular) }
     Column(
         Modifier.fillMaxSize().background(Bg).verticalScroll(rememberScrollState()).padding(16.dp),
@@ -50,17 +50,17 @@ fun TrainingConsentScreen(
         Text("Help improve 212 Tuner", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Amber)
         Spacer(Modifier.height(8.dp))
         Text(
-            "This is optional and off unless you turn it on. If you opt in, the app can collect short engine audio clips while it is measuring, and camera frames when you mark screws. Clips include the app’s RPM and stability estimates and any labels you add, such as idle smooth, hunting, rich, lean, a screw turn, jet size, or a tach reading.",
+            "Optional and off unless you turn it on. Training clips are short recordings of the engine sound. They may pick up nearby voices or background sound.",
             color = Muted,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Audio can pick up voices and other sounds near the phone. Review each clip, trim it, or discard it before it is queued. Photos have location and other EXIF data removed. There is no account. The app uses a random install ID only. It does not collect contacts or other personal data.",
+            "You can review, see, and delete what you have sent in My contributions. Review before upload is off unless you turn it on.",
             color = Muted,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Uploads wait on this phone and go out on Wi-Fi unless you allow cellular. You can turn this off later in Setup, and Delete my contributions removes local files and asks the server to delete data for this install ID.",
+            "Photos have location removed. There is no account. Uploads use Wi-Fi unless you allow cellular.",
             color = Muted,
         )
         Spacer(Modifier.height(12.dp))

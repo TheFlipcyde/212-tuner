@@ -38,12 +38,12 @@ This program is **off by default**. Closed-test builds ask once whether you want
 
 If you opt in, the app may collect:
 
-- **Audio:** short engine clips, about 5–10 seconds, only while the app is measuring. Clips can include the app’s RPM and stability estimates and labels you add, such as idle smooth, hunting, rich, lean, a screw turn, jet size, or an optional tach reading. Audio may pick up voices or other sounds near the phone. You can review, trim, or discard a clip before upload.
+- **Audio:** short recordings of the engine sound, about 5–10 seconds, only while the app is measuring. Clips can include the app’s RPM and stability estimates and labels you add, such as idle smooth, hunting, rich, lean, a screw turn, jet size, or an optional tach reading. Audio may pick up nearby voices or background sound. Review before upload is off by default for new installs and new opt-ins. You can see and delete what you have sent in My contributions.
 - **Photos:** camera frames of the carburetor when you mark screws. Your tap marks become keypoint labels. Location and other EXIF data are stripped.
 - **App activity:** the carb profile fields needed for training — screw type, jet, mods, and an altitude bucket only.
 - **Install ID:** a random ID created on the phone. There is no account, and the app does not collect contacts or other personal data.
 
-Uploads are queued on the phone and sent on Wi-Fi unless you allow cellular. You can review each item before upload. Data is encrypted in transit (HTTPS).
+Uploads are queued on the phone and sent on Wi-Fi unless you allow cellular. Review before upload is off by default for new installs and new opt-ins. You can see and delete what you have sent in My contributions. Data is encrypted in transit (HTTPS).
 
 You can withdraw in Setup. **Delete my contributions** removes the local queue and asks the server to delete data stored for this install ID.
 

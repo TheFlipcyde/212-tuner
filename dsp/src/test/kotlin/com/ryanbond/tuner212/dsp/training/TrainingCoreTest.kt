@@ -54,6 +54,15 @@ class TrainingCoreTest {
     }
 
     @Test
+    fun reviewBeforeUploadDefaultsOff() {
+        assertFalse(TrainingConsent().reviewBeforeUpload)
+        val consent = TrainingConsent(optedIn = true)
+        val queue = TrainingQueue(folder.newFolder("default-review"), consent = { consent })
+        val item = queue.enqueue("audio", byteArrayOf(1, 2, 3), """{"rpm":1800}""")!!
+        assertEquals("queued", item.status)
+    }
+
+    @Test
     fun reviewKeepsItemUntilApproved() {
         val consent = TrainingConsent(optedIn = true, reviewBeforeUpload = true)
         val queue = TrainingQueue(folder.newFolder("review"), consent = { consent })

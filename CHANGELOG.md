@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.4
+
+Review-before-upload default and shorter consent text. This release does not add features.
+
+- New installs and new opt-ins leave **Review each item before upload** off. Existing installs keep the saved choice.
+- Consent text says training clips are short recordings of the engine sound, that they may pick up nearby voices or background sound, and that you can review, see, and delete what you have sent in My contributions.
+
+`versionCode` 13.
+
 ## 1.0.3
 
 Contrast fix for the consent and training screens. This release does not add features.

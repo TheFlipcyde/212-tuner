@@ -30,7 +30,7 @@ class TrainingStore(context: Context) {
 
     fun load(): TrainingConsent = TrainingConsent(
         optedIn = prefs.getBoolean("optedIn", false),
-        reviewBeforeUpload = prefs.getBoolean("reviewBeforeUpload", true),
+        reviewBeforeUpload = prefs.getBoolean("reviewBeforeUpload", false),
         allowCellular = prefs.getBoolean("allowCellular", false),
         closedTestPromptShown = prefs.getBoolean("closedTestPromptShown", false),
     )

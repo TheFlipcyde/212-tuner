@@ -30,7 +30,7 @@ Ask testers to:
 3. Try Demo signal in Setup if they do not have an engine available.
 4. Open Live, Tune, Cam, Log, and Setup.
 5. Open **Report a bug / Send feedback** and confirm the email draft appears. They do not have to send it.
-6. When asked to consider **Help improve 212 Tuner**, they may decline. If they opt in, review a clip before upload.
+6. When asked to consider **Help improve 212 Tuner**, they may decline. If they opt in, review before upload is off unless they turn it on. They can see and delete what they sent in My contributions.
 7. Report install problems, permission problems, and any crash.
 
 ## After 14 days
