@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.2
+
+Text declutter for the Stage 1 app. This release does not add a problem picker, diagnostics, camera sweep, cable-idle setup, automatic carb-setup detection, or choke.
+
+- Live shows the RPM and a one-line muffler instruction. Firing Hz, the RPM formula, and the stability score sit under Details.
+- Lean and rich hints, the live sound hint, and the guided-tune step text sit behind Why.
+- Setup notes, safety text, healthy-sound notes, feedback, and training copy sit behind Why.
+- The camera guide keeps the current screw advice on screen. Direction notes, detector help, bowl detail, and bowl safety sit behind Why.
+
+`versionCode` 8.
+
 ## 1.0.1
 
 Bug fixes and camera-guide cosmetics for the Stage 1 app. This release does not add diagnostics, camera sweep, cable-idle setup, or automatic carb-setup detection.
